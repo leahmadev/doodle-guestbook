@@ -205,7 +205,9 @@ const COLORS=[["Ink","#1b1c20"],["Cobalt","#2f4bff"],["Coral","#ff5a4e"],["Plum"
 let color=COLORS[0][1],size=4,strokes=[],cur=null,busy=false;
 const cv=$('#pad'),ctx=cv.getContext('2d');
 $('#swatches').innerHTML=COLORS.map(([n,c],i)=>`<button class="sw" style="background:${c}" aria-label="${n} pen" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
-$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const crayon=c=>{const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g transform='rotate(45 16 16)' stroke='#1b1c20' stroke-width='1.2' stroke-linejoin='round'><path d='M12.5 24 16 30.5 19.5 24z' fill='${c}'/><rect x='12' y='3' width='8' height='21' rx='1.5' fill='${c}'/><rect x='12' y='8' width='8' height='12' fill='#fff'/><path d='M12 11h8M12 17h8' stroke='${c}' stroke-width='1.6'/></g></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 27, crosshair`};
+document.body.style.cursor=crayon('#2a3bc4');cv.style.cursor=crayon(color);
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;cv.style.cursor=crayon(color);document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function setSize(s){size=s;$('#thin').setAttribute('aria-pressed',s===4);$('#thick').setAttribute('aria-pressed',s===11)}
 $('#thin').onclick=()=>setSize(4);$('#thick').onclick=()=>setSize(11);
 $('#undo').onclick=()=>{strokes.pop();redraw()};
