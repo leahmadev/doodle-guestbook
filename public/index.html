@@ -28,7 +28,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 </style>
 <canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
 <main style="position:relative;z-index:1;user-select:none;-webkit-user-select:none">
-<div class="top"><div class="tabs" id="tabs" role="tablist" aria-label="Guestbook pages"><button role="tab" id="tabSign" aria-selected="true">Sign</button><button role="tab" id="tabRead" aria-selected="false">Signatures<span id="tcount"></span></button></div><p id="lead"></p><button id="close">Close<span class="lg"> the book</span></button></div>
+<div class="top"><div class="tabs" id="tabs" hidden role="tablist" aria-label="Guestbook pages"><button role="tab" id="tabSign" aria-selected="true">Sign</button><button role="tab" id="tabRead" aria-selected="false">Signatures<span id="tcount"></span></button></div><p id="lead"></p><button id="close" hidden>Close<span class="lg"> the book</span></button></div>
 
 <style>
 .book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:1240px;margin:0 auto;perspective:2600px;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
@@ -67,7 +67,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
   .page{min-height:0}
 }
 </style>
-<div class="book open done" id="book" data-view="sign">
+<div class="book" id="book" data-view="sign">
   <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the guestbook">
     <div class="face front">
       <svg class="peek" viewBox="0 0 70 46" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 46c0-22 12-38 29-38s29 16 29 38"/><circle cx="26" cy="26" r="3" fill="#fff"/><circle cx="44" cy="26" r="3" fill="#fff"/><path d="M14 46h-4M60 46h4" stroke-width="4"/></svg>
@@ -222,6 +222,27 @@ button:not(:disabled):active{translate:0 1px;scale:.97}
 }
  </style>
 <style>
+/* opening animation */
+.front::after,.back::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.front::after{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.1))}
+.back::after{background:linear-gradient(270deg,rgba(0,0,0,.25),transparent)}
+.book.open:not(.done) .front::after{animation:shade 1.05s ease forwards}
+.book.open:not(.done) .back::after{animation:shadeb 1.05s ease forwards}
+@keyframes shade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes shadeb{0%,50%{opacity:1}100%{opacity:0}}
+.book.justopened .en{animation:drop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0)*90ms + 60ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-16px) scale(1.06)}}
+.book.justopened .left>*{animation:fadeup .45s ease both}
+.book.justopened .left>:nth-child(2){animation-delay:40ms}.book.justopened .left>:nth-child(3){animation-delay:80ms}.book.justopened .left>:nth-child(4){animation-delay:120ms}.book.justopened .left>:nth-child(5){animation-delay:160ms}.book.justopened .left>:nth-child(6){animation-delay:200ms}.book.justopened .left>:nth-child(n+7){animation-delay:240ms}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:760px){
+  .book.opening .cover{transform-origin:left center;animation:flipaway .65s cubic-bezier(.6,.05,.3,1) forwards}
+  @keyframes flipaway{to{transform:perspective(1400px) rotateY(-100deg);opacity:0}}
+  .book.justopened .page{animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+}
+</style>
+<style>
 .tabs{display:none}
 @media(max-width:760px){
   main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px 12px 16px}
@@ -264,13 +285,18 @@ const book=$('#book'),cover=$('#cover');
 const status=(t,html)=>{const s=$('#status');s.textContent='';if(html){s.append(...html)}else s.textContent=t||''};
 
 /* ---------- open / close ---------- */
+let opening=false;
 function openBook(){
-  if(book.classList.contains('open'))return;
-  book.classList.add('open');$('#close').hidden=false;$('#tabs').hidden=false;
-  const fin=()=>{book.classList.add('done');fit()};
-  matchMedia('(prefers-reduced-motion:reduce)').matches||innerWidth<=760?fin():setTimeout(fin,1050);
+  if(opening||book.classList.contains('open'))return;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,mobile=innerWidth<=760;
+  const fin=()=>{opening=false;book.classList.remove('opening');book.classList.add('open','done');$('#close').hidden=false;$('#tabs').hidden=false;fit();
+    if(!reduce){book.classList.add('justopened');setTimeout(()=>book.classList.remove('justopened'),1400)}};
+  if(reduce)return fin();
+  opening=true;
+  if(mobile){book.classList.add('opening');setTimeout(fin,650)}
+  else{book.classList.add('open');setTimeout(fin,1050)}
 }
-function closeBook(){book.classList.remove('done','open');$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
+function closeBook(){opening=false;book.classList.remove('done','open','opening','justopened');$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
 cover.addEventListener('click',openBook);
 cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook()}});
 $('#close').onclick=closeBook;
@@ -336,9 +362,9 @@ const fmt=t=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short'
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const pages=()=>Math.max(1,Math.ceil(all.length/PER));
-function entry(r){
+function entry(r,i){
   const h=hash(r.id||r.name),e=el('article','en'+(r.id===fresh?' paste':''));
-  e.style.rotate=`${(h%5)-2}deg`;e.style.setProperty('--tr',((h>>2)%9-4)+'deg');e.style.setProperty('--tape',TAPES[h%3]);
+  e.style.rotate=`${(h%5)-2}deg`;e.style.setProperty('--i',i||0);e.style.setProperty('--tr',((h>>2)%9-4)+'deg');e.style.setProperty('--tape',TAPES[h%3]);
   if(typeof r.img==='string'&&r.img.startsWith('data:image/png;base64,')){const im=new Image();im.alt='Doodle of '+(r.name||'a creature');im.src=r.img;e.append(im)}
   e.append(el('h3','nm',r.name||'Mystery creature'));
   if(r.msg)e.append(el('p','m','“'+r.msg+'”'));
@@ -351,7 +377,7 @@ function draw(dir){
   box.replaceChildren();box.classList.remove('next','prev');
   if(dir){void box.offsetWidth;box.classList.add(dir)}
   if(!n){const b=el('div','blank');b.append(el('b',null,'No signatures yet'),document.createTextNode('Be the first to sign this book.'));box.append(b)}
-  else all.slice(page*PER,page*PER+PER).forEach(r=>box.append(entry(r)));
+  else all.slice(page*PER,page*PER+PER).forEach((r,i)=>box.append(entry(r,i)));
   $('#count').textContent=n===1?'1 guest':n+' guests';$('#tcount').textContent=n?String(n):'';
   $('#pno').textContent='Page '+(page+1)+' of '+P;
   $('#prev').disabled=page===0;$('#next').disabled=page>=P-1;
@@ -391,6 +417,7 @@ $('#sign').onclick=async()=>{
   finally{busy=false;$('#sign').disabled=false;$('#sign').classList.remove('busy');$('#sign').textContent='Sign & paste it in'}
 };
 redraw();
+setTimeout(openBook,matchMedia('(prefers-reduced-motion:reduce)').matches?0:700);
 
 /* ---------- disappearing doodles on the background ---------- */
 {
