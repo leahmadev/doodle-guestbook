@@ -28,7 +28,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 #close{border-color:var(--mute);color:var(--ink);background:transparent}
 </style>
 <main>
-<div class="top"><p id="lead">A guestbook for visitors. Open it, draw a little something, and sign your name.</p><button id="close" hidden>Close the book</button></div>
+<div class="top"><p id="lead">Draw a little something and sign your name.</p><button id="close">Close the book</button></div>
 
 <style>
 .book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1100px;margin:0 auto;perspective:2600px;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
@@ -37,9 +37,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .left{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef);box-shadow:0 30px 50px -28px rgba(0,0,0,.45);opacity:0;transition:opacity .35s}
 .right{border-radius:0 10px 10px 0;background:linear-gradient(270deg,#fff 86%,#ececef);box-shadow:0 30px 50px -28px rgba(0,0,0,.45),3px 3px 0 -1px #fff,4px 4px 0 -1px #dcdee3,6px 6px 0 -1px #fff,7px 7px 0 -1px #dcdee3}
 .book.done .left{opacity:1}
-.ribbon{position:absolute;top:0;left:calc(50% + 34px);width:16px;height:calc(100% + 40px);background:var(--pink);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%);opacity:0;transition:opacity .4s;pointer-events:none;z-index:2}
-.book.done .ribbon{opacity:1}
-.cover{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.3,1);z-index:5;cursor:pointer}
+.book.done.cover{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.3,1);z-index:5;cursor:pointer}
 .book.open .cover{transform:rotateY(-180deg);cursor:default}
 .book.done .cover{visibility:hidden}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -58,11 +56,10 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
   .book.open .cover{transform:none;display:none}
   .left{border-radius:10px 10px 0 0;background:#fff;opacity:1}
   .right{border-radius:0 0 10px 10px;background:#fff;border-top:2px dashed #dcdee3}
-  .ribbon{display:none}
   .page{min-height:0}
 }
 </style>
-<div class="book" id="book">
+<div class="book open done" id="book">
   <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the guestbook">
     <div class="face front">
       <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/></svg>
@@ -151,7 +148,6 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
     <div class="entries" id="entries"><p class="blank">Opening…</p></div>
     <div class="nav"><button id="prev" aria-label="Previous page">‹ Earlier</button><span id="pno"></span><button id="next" aria-label="Next page">Later ›</button></div>
   </section>
-  <div class="ribbon" aria-hidden="true"></div>
 </div>
 </main>
 
