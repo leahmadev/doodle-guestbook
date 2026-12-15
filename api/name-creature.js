@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
 
   const image = req.body?.image;
-  if (typeof image !== 'string' || !image.startsWith(PREFIX) || image.length > 400_000) {
+  if (typeof image !== 'string' || !image.startsWith(PREFIX) || image.length > 2_000_000) {
     return res.status(400).json({ error: 'bad_image' });
   }
 

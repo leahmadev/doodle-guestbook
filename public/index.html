@@ -15,6 +15,7 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid #1b1c20;background:#fff;color:#1b1c20;padding:0 18px;font-weight:600}
 button:focus-visible,input:focus-visible,textarea:focus-visible,.cover:focus-visible{outline:3px solid #5d7bff;outline-offset:3px}
 button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea{cursor:text}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -72,7 +73,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
     <div class="face front">
       <svg class="peek" viewBox="0 0 70 46" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 46c0-22 12-38 29-38s29 16 29 38"/><circle cx="26" cy="26" r="3" fill="#fff"/><circle cx="44" cy="26" r="3" fill="#fff"/><path d="M14 46h-4M60 46h4" stroke-width="4"/></svg>
       <svg class="ghost" viewBox="0 0 44 54" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 50V22a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5z"/><circle cx="16" cy="22" r="2.5" fill="#fff"/><circle cx="28" cy="22" r="2.5" fill="#fff"/></svg>
-      <svg class="hero" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/><circle cx="31" cy="19" r="3" fill="#ffd84d" stroke="none"/><circle cx="89" cy="19" r="3" fill="#ffd84d" stroke="none"/></svg>
+      <svg class="hero" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/><circle cx="31" cy="19" r="3" fill="#ffd84d" stroke="none"/><circle cx="89" cy="19" r="3" fill="#ffd84d" stroke="none"/></svg>
       <p class="by">Leah’s portfolio</p>
       <h1>The <em>Creature</em><br>Guest Book</h1>
       <p class="sub">Draw a creature. It moves in.</p>
@@ -87,6 +88,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .left .lede{margin:4px 0 16px;color:#575b66;font-size:15px}
 .padbox{position:relative;border-radius:6px;background:#fff radial-gradient(#d3d6dc 1.2px,transparent 1.3px) 0 0/22px 22px;box-shadow:0 0 0 1.5px #e3e5ea;aspect-ratio:4/3}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:6px}
+.hint[hidden]{display:none}
 .hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:17px;font-weight:500;color:#9da1ab;text-align:center;padding:20px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .tools .sp{flex:1}
@@ -189,8 +191,7 @@ button:not(:disabled):active{translate:0 1px;scale:.97}
 .padbox:hover .hint{opacity:.6}
 #prev:not(:disabled):hover{translate:-3px 0}
 #next:not(:disabled):hover{translate:3px 0}
-.book:not(.open) .cover{transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
-.book:not(.open) .cover:hover{transform:rotateY(-9deg)}
+.book:not(.open):not(.closing) .cover:hover{transform:rotateY(-9deg);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
 .book:not(.open) .cover:active{transform:rotateY(-4deg)}
 .cover:hover .hero{animation:wiggle .6s ease}
 @keyframes wiggle{25%{rotate:-8deg}75%{rotate:8deg}}
@@ -207,7 +208,7 @@ button:not(:disabled):active{translate:0 1px;scale:.97}
   .top{flex:none;margin-bottom:12px;width:100%}
   .book{flex:1;min-height:560px;grid-template-rows:minmax(0,1fr)}
   .page{min-height:0;height:100%;overflow:hidden;padding:clamp(18px,2.4vw,32px)}
-  .left{display:flex;flex-direction:column}
+  .left{display:flex;flex-direction:column;overflow-y:auto}
   .left .lede{margin-bottom:10px}
   .padbox{flex:1;min-height:140px;aspect-ratio:auto}
   .field{margin-top:8px}
@@ -285,7 +286,7 @@ const book=$('#book'),cover=$('#cover');
 const status=(t,html)=>{const s=$('#status');s.textContent='';if(html){s.append(...html)}else s.textContent=t||''};
 
 /* ---------- open / close ---------- */
-let opening=false;
+let opening=false,openTimer=0;
 function openBook(){
   if(opening||book.classList.contains('open'))return;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,mobile=innerWidth<=760;
@@ -293,10 +294,10 @@ function openBook(){
     if(!reduce){book.classList.add('justopened');setTimeout(()=>book.classList.remove('justopened'),1400)}};
   if(reduce)return fin();
   opening=true;
-  if(mobile){book.classList.add('opening');setTimeout(fin,650)}
-  else{book.classList.add('open');setTimeout(fin,1050)}
+  if(mobile){book.classList.add('opening');openTimer=setTimeout(fin,650)}
+  else{book.classList.add('open');openTimer=setTimeout(fin,1050)}
 }
-function closeBook(){opening=false;book.classList.remove('done','open','opening','justopened');$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
+function closeBook(){clearTimeout(openTimer);opening=false;book.classList.remove('done','open','opening','justopened');book.classList.add('closing');setTimeout(()=>book.classList.remove('closing'),1100);$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
 cover.addEventListener('click',openBook);
 cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook()}});
 $('#close').onclick=closeBook;
@@ -334,7 +335,7 @@ function redraw(){
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw();showDot()}
 const padRO=new ResizeObserver(fit);padRO.observe(cv);
 function pt(e){const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cv.parentNode.classList.add('drawing');cur={c:color,s:size,p:[pt(e)]};strokes.push(cur);redraw()});
+cv.addEventListener('pointerdown',e=>{if(busy)return;if(!strokes.length)status('');cv.setPointerCapture(e.pointerId);cv.parentNode.classList.add('drawing');cur={c:color,s:size,p:[pt(e)]};strokes.push(cur);redraw()});
 cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));redraw()});
 const end=()=>{cur=null;cv.parentNode.classList.remove('drawing')};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -400,9 +401,10 @@ $('#sign').onclick=async()=>{
   if(busy)return;
   if(!strokes.length){status('Draw something first — even one squiggle works.');return}
   busy=true;$('#sign').disabled=true;$('#sign').classList.add('busy');$('#sign').textContent='Naming your creature…';status('');
-  const small=exportImg(320).toDataURL('image/png');
+  let small=exportImg(320).toDataURL('image/png');
+  for(const w of [260,200,160])if(small.length>190000)small=exportImg(w).toDataURL('image/png');
   let name='';
-  try{name=await backend.name(exportImg(640))}catch(e){}
+  try{let big=exportImg(640);if(big.toDataURL('image/png').length>1800000)big=exportImg(360);name=await backend.name(big)}catch(e){}
   if(!name)name='Mystery creature';
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,img:small,by:$('#by').value.trim().slice(0,40),msg:$('#msg').value.trim().slice(0,140),t:Date.now()};
   try{
