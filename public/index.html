@@ -393,8 +393,8 @@ function setAll(list){
   if(wasLast)page=pages()-1;
   loaded=true;draw();
 }
-const loadTimer=setTimeout(()=>{if(!loaded){loaded=true;draw();$('#count').textContent='Couldn’t load signatures'}},10000);
-backend.watch(list=>{clearTimeout(loadTimer);setAll(list)},()=>{clearTimeout(loadTimer);loaded=true;draw();$('#count').textContent='Couldn’t load signatures'});
+const loadTimer=setTimeout(()=>{if(!loaded){loaded=true;draw();$('#count').textContent=''}},10000);
+backend.watch(list=>{clearTimeout(loadTimer);setAll(list)},()=>{clearTimeout(loadTimer);loaded=true;draw();$('#count').textContent=''});
 
 /* ---------- signing ---------- */
 $('#sign').onclick=async()=>{
