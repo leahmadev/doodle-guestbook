@@ -90,13 +90,17 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:17px;font-weight:500;color:#9da1ab;text-align:center;padding:20px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .tools .sp{flex:1}
-.sw{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #c9ccd4}
-.sw[aria-pressed=true]{box-shadow:0 0 0 3px #1b1c20}
-.seg{display:flex;gap:2px;padding:3px;border:1.5px solid #c9ccd4;border-radius:999px;background:#fff}
-.tb{border:0;width:44px;padding:0;display:grid;place-items:center;color:#1b1c20;background:transparent}
+.sw{width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9ccd4}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #1b1c20}
+.sz{display:flex;align-items:center;gap:6px}
+.dotbox{width:22px;height:22px;display:grid;place-items:center}
+#dot{display:block;border-radius:50%;background:#1b1c20}
+#size{width:96px;accent-color:#1b1c20;cursor:pointer}
+.seg{display:flex;gap:1px;padding:2px;border:1px solid #c9ccd4;border-radius:999px;background:#fff}
+.tb{border:0;width:30px;min-height:30px;padding:0;display:grid;place-items:center;color:#1b1c20;background:transparent}
 .tb:hover:not(:disabled):not([aria-pressed=true]){background:#eef0f3}
 .tb i{display:block;border-radius:50%;background:currentColor}
-.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tb[aria-pressed=true]{background:#1b1c20;color:#fff}
 .field{display:grid;gap:6px;margin-top:14px}
 .field label{font-weight:600;font-size:15px;display:flex;justify-content:space-between}
@@ -117,10 +121,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
     <div class="tools">
       <div id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       <span class="sp"></span>
-      <div class="seg" role="group" aria-label="Pen size">
-        <button class="tb" id="thin" aria-pressed="true" aria-label="Fine pen" title="Fine pen"><i style="width:6px;height:6px"></i></button>
-        <button class="tb" id="thick" aria-pressed="false" aria-label="Marker" title="Marker"><i style="width:15px;height:15px"></i></button>
-      </div>
+      <div class="sz" title="Stroke size"><span class="dotbox"><i id="dot"></i></span><input type="range" id="size" min="2" max="20" step="1" value="4" aria-label="Stroke size"></div>
       <div class="seg" role="group" aria-label="Edit drawing">
         <button class="tb" id="undo" aria-label="Undo last stroke" title="Undo last stroke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
         <button class="tb" id="clear" aria-label="Clear drawing" title="Clear drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
@@ -208,10 +209,10 @@ let color=COLORS[0][1],size=4,strokes=[],cur=null,busy=false;
 const cv=$('#pad'),ctx=cv.getContext('2d');
 $('#swatches').innerHTML=COLORS.map(([n,c],i)=>`<button class="sw" style="background:${c}" aria-label="${n} pen" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
 const crayon=c=>{const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g transform='rotate(45 16 16)' stroke='#1b1c20' stroke-width='1.2' stroke-linejoin='round'><path d='M12.5 24 16 30.5 19.5 24z' fill='${c}'/><rect x='12' y='3' width='8' height='21' rx='1.5' fill='${c}'/><rect x='12' y='8' width='8' height='12' fill='#fff'/><path d='M12 11h8M12 17h8' stroke='${c}' stroke-width='1.6'/></g></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 27, crosshair`};
-document.body.style.cursor=crayon('#2a3bc4');cv.style.cursor=crayon(color);
-$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;cv.style.cursor=crayon(color);document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-function setSize(s){size=s;$('#thin').setAttribute('aria-pressed',s===4);$('#thick').setAttribute('aria-pressed',s===11)}
-$('#thin').onclick=()=>setSize(4);$('#thick').onclick=()=>setSize(11);
+document.body.style.cursor=crayon('#2a3bc4');cv.style.cursor=crayon(color);showDot();
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;cv.style.cursor=crayon(color);showDot();document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function showDot(){const d=Math.max(3,Math.min(22,size*(cv.clientWidth||400)/400));const t=$('#dot');t.style.width=t.style.height=d+'px';t.style.background=color}
+$('#size').addEventListener('input',e=>{size=+e.target.value;showDot()});
 $('#undo').onclick=()=>{strokes.pop();redraw()};
 $('#clear').onclick=()=>{strokes=[];redraw()};
 function paint(c,w,h,list){
@@ -230,7 +231,7 @@ function redraw(){
   $('#hint').hidden=strokes.length>0;
   $('#undo').disabled=$('#clear').disabled=!strokes.length;
 }
-function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw()}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw();showDot()}
 const padRO=new ResizeObserver(fit);padRO.observe(cv);
 function pt(e){const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cur={c:color,s:size,p:[pt(e)]};strokes.push(cur);redraw()});
