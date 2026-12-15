@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--desk:light-dark(#fafaf8,#16181c);--ink:light-dark(#1b1c20,#eceef2);--mute:light-dark(#575b66,#a6abb6);--cloth:#2a3bc4;--paper:#fff;--pink:#ff5a4e}
+:root{color-scheme:light dark;--desk:light-dark(#fafaf8,#16181c);--ink:light-dark(#1b1c20,#eceef2);--mute:light-dark(#575b66,#a6abb6);--cloth:#7a4b2a;--paper:#fff;--pink:#ff5a4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -41,10 +41,10 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .book.open .cover{transform:rotateY(-180deg);cursor:default}
 .book.done .cover{visibility:hidden}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.front{border-radius:4px 12px 12px 4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,#1c2a96 0 22px,#3346d6 22px 26px,var(--cloth) 26px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 40px;box-shadow:4px 4px 0 -1px #fff,5px 5px 0 -1px #dcdee3,7px 7px 0 -1px #fff,8px 8px 0 -1px #dcdee3,0 34px 50px -26px rgba(0,0,0,.55)}
-.front::before{content:"";position:absolute;inset:26px 26px 26px 48px;border:1.5px solid rgba(255,255,255,.45);border-radius:6px}
+.front{border-radius:4px 12px 12px 4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,#4e2e18 0 22px,#8f5c36 22px 26px,var(--cloth) 26px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 40px;box-shadow:4px 4px 0 -1px #fff,5px 5px 0 -1px #dcdee3,7px 7px 0 -1px #fff,8px 8px 0 -1px #dcdee3,0 34px 50px -26px rgba(0,0,0,.55)}
+.front::before{content:"";position:absolute;inset:26px 26px 26px 48px;border:1.5px solid rgba(255,230,200,.5);border-radius:6px}
 .front svg{width:120px;height:120px;margin-bottom:18px}
-.front h1{font-size:clamp(36px,4.6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:700}
+.front h1{font-size:clamp(30px,3.6vw,44px);max-width:11ch;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:700}
 .front .sub{margin:12px 0 0;opacity:.85;max-width:22ch}
 .front .tap{position:absolute;bottom:46px;left:48px;right:26px;font-size:14px;opacity:.75}
 .back{transform:rotateY(180deg);border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef)}
@@ -63,7 +63,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
   <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the guestbook">
     <div class="face front">
       <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/></svg>
-      <h1>Guestbook</h1>
+      <h1>Leah’s Portfolio Guest Book</h1>
       <p class="sub">Draw a creature, leave a note</p>
       <div class="tap">Tap to open</div>
     </div>
