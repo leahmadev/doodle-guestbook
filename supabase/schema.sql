@@ -15,3 +15,6 @@ create index if not exists creatures_created_at_idx on public.creatures (created
 -- Row level security on, with no policies: the public anon key can't read or write.
 -- Only the server (service-role key in /api) can.
 alter table public.creatures enable row level security;
+
+-- The server (service_role) needs table access; new projects may not grant it automatically.
+grant select, insert, update on public.creatures to service_role;
