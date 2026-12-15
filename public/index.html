@@ -37,6 +37,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .left{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef);box-shadow:0 30px 50px -26px rgba(0,0,0,.4);opacity:0;transition:opacity .35s}
 .right{border-radius:0 10px 10px 0;background:linear-gradient(270deg,#fff 86%,#ececef);box-shadow:0 30px 50px -26px rgba(0,0,0,.4),3px 3px 0 -1px #fff,4px 4px 0 -1px #dcdee3,6px 6px 0 -1px #fff,7px 7px 0 -1px #dcdee3}
 .book.done .left{opacity:1}
+.book:not(.open) .left{visibility:hidden}
 .cover{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.3,1);z-index:5;cursor:pointer}
 .book.open .cover{transform:rotateY(-180deg);cursor:default}
 .book.done .cover{visibility:hidden}
@@ -330,7 +331,7 @@ redraw();
   };
   const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
   document.addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.pointerType==='touch'||e.target.closest('.page,.cover,button,input,textarea,a'))return;
+    if(e.button!==0||e.pointerType==='touch'||e.target.closest('.page,.cover,button,input,textarea,a')&&getComputedStyle(e.target.closest('.page,.cover,button,input,textarea,a')).visibility!=='hidden')return;
     e.preventDefault();live=[{x:e.clientX,y:e.clientY,t:performance.now()}];lines.push(live);go();
   });
   document.addEventListener('pointermove',e=>{if(live){live.push({x:e.clientX,y:e.clientY,t:performance.now()});go()}});
