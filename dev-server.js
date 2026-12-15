@@ -27,7 +27,12 @@ const useAI = !!process.env.ANTHROPIC_API_KEY;
 const nameHandler = (await import('./api/name-creature.js')).default;
 const creaturesHandler = (await import('./api/creatures.js')).default;
 
-const PLACEHOLDERS = ['Sir Wobbleton', 'Noodlepuff', 'Gerald, Probably', 'Captain Squiggle', 'Blorbina', 'Loopy Pete', 'Mossy McMoss', 'Wiggleworth'];
+// Placeholder names: a random title + a random made-up creature word, e.g. "Professor Puddlebean"
+const TITLES = ['Sir', 'Captain', 'Little', 'Professor', 'Lady', 'Baby', 'Old', 'Tiny', 'Grand', 'Doctor', 'Auntie', 'Lord', '', '', ''];
+const STARTS = ['Wobble', 'Snoot', 'Puddle', 'Fizz', 'Bumble', 'Crumb', 'Pickle', 'Mochi', 'Fluff', 'Sprout', 'Gloop', 'Pebble', 'Toffee', 'Mumble', 'Sock', 'Dumpling', 'Squish', 'Jelly', 'Biscuit', 'Wiggle', 'Snorkel', 'Tumble', 'Gizmo', 'Marsh'];
+const ENDS = ['bean', 'kins', 'wump', 'let', 'ington', 'paws', 'beak', 'snout', 'tail', 'bop', 'muffin', 'puff', 'zilla', 'oodle', 'whisker', 'flop'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const placeholderName = () => [pick(TITLES), pick(STARTS) + pick(ENDS)].filter(Boolean).join(' ');
 
 const readLocal = () => { try { return JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch { return []; } };
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -43,7 +48,7 @@ async function localName(req, res) {
   if (useAI) return nameHandler(req, res);
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   await new Promise(r => setTimeout(r, 600));
-  res.json({ name: PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)] });
+  res.json({ name: placeholderName() });
 }
 
 async function localCreatures(req, res) {
