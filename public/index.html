@@ -151,6 +151,27 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 </div>
 </main>
 
+<style>
+@media(min-width:761px){
+  html,body{height:100%}
+  main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:14px max(3vw,16px) 22px}
+  .top{flex:none;margin-bottom:12px;width:100%}
+  .book{flex:1;min-height:560px;grid-template-rows:minmax(0,1fr)}
+  .page{min-height:0;height:100%;overflow:hidden;padding:clamp(18px,2.4vw,32px)}
+  .left{display:flex;flex-direction:column}
+  .left .lede{margin-bottom:10px}
+  .padbox{flex:1;min-height:140px;aspect-ratio:auto}
+  .field{margin-top:8px}
+  .field textarea{min-height:56px}
+  #sign{margin-top:12px;min-height:50px}
+  .status{min-height:20px;margin-top:6px}
+  .entries{grid-template-rows:repeat(2,minmax(0,1fr));margin-top:16px;gap:22px 20px}
+  .en{display:flex;flex-direction:column;min-height:0}
+  .en img{flex:1;min-height:0;aspect-ratio:auto}
+  .en .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nav{margin-top:12px}
+}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -202,7 +223,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cur={c:c
 cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));redraw()});
 const end=()=>{cur=null};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-function exportImg(w){const h=Math.round(w*3/4),o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);paint(c,w,h,strokes);return o}
+function exportImg(w){const h=Math.round(w*(cv.height&&cv.width?Math.min(1.2,Math.max(.4,cv.height/cv.width)):.75)),o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);paint(c,w,h,strokes);return o}
 $('#msg').addEventListener('input',e=>{$('#cnt').textContent=e.target.value.length+'/140'});
 
 /* ---------- backend adapter ---------- */
