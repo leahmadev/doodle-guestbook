@@ -26,7 +26,8 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .top p{margin:0;color:var(--mute);flex:1}
 #close{border-color:var(--mute);color:var(--ink);background:transparent}
 </style>
-<main>
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+<main style="position:relative;z-index:1;user-select:none;-webkit-user-select:none">
 <div class="top"><p id="lead"></p><button id="close">Close the book</button></div>
 
 <style>
@@ -314,6 +315,28 @@ $('#sign').onclick=async()=>{
   finally{busy=false;$('#sign').disabled=false;$('#sign').textContent='Sign & paste it in'}
 };
 redraw();
+
+/* ---------- disappearing doodles on the background ---------- */
+{
+  const bg=$('#bg'),bx=bg.getContext('2d'),LIFE=1400;let lines=[],live=null,raf=0;
+  const size=()=>{const d=devicePixelRatio||1;bg.width=innerWidth*d;bg.height=innerHeight*d;bx.setTransform(d,0,0,d,0,0)};
+  size();addEventListener('resize',size);
+  const tick=()=>{
+    const now=performance.now();bx.clearRect(0,0,innerWidth,innerHeight);
+    bx.lineCap='round';bx.lineJoin='round';bx.lineWidth=4;bx.strokeStyle='#2a3bc4';
+    lines=lines.filter(l=>l===live||now-l[l.length-1].t<LIFE);
+    for(const l of lines)for(let i=1;i<l.length;i++){const a=1-(now-l[i].t)/LIFE;if(a<=0)continue;bx.globalAlpha=a*.85;bx.beginPath();bx.moveTo(l[i-1].x,l[i-1].y);bx.lineTo(l[i].x,l[i].y);bx.stroke()}
+    bx.globalAlpha=1;raf=lines.length?requestAnimationFrame(tick):0;
+  };
+  const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+  document.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.pointerType==='touch'||e.target.closest('.page,.cover,button,input,textarea,a'))return;
+    e.preventDefault();live=[{x:e.clientX,y:e.clientY,t:performance.now()}];lines.push(live);go();
+  });
+  document.addEventListener('pointermove',e=>{if(live){live.push({x:e.clientX,y:e.clientY,t:performance.now()});go()}});
+  const stop=()=>{live=null};
+  document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);
+}
 }
 </script>
 </body>
