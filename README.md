@@ -26,12 +26,16 @@ Create an API key at [console.anthropic.com](https://console.anthropic.com).
    - `ANTHROPIC_MODEL` (optional, defaults to `claude-haiku-5-5`)
 3. Deploy.
 
-### Run locally
+## Run locally
+Needs Node 18 or newer. No accounts or installs required.
 ```bash
-npm i -g vercel
-cp .env.example .env.local   # fill in the values
-vercel dev
+npm run dev
 ```
+Then open http://localhost:3000.
+
+- Signatures are saved to `local-data.json` in this folder.
+- Without an API key, creatures get random placeholder names. For real AI names, copy `.env.example` to `.env.local` and fill in `ANTHROPIC_API_KEY`.
+- If you also fill in the Supabase values, it reads and writes your real Supabase table instead.
 
 ## Moderation
 To take a creature off the board, open the `creatures` table in Supabase and set `hidden` to `true`.
