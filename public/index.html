@@ -314,7 +314,7 @@ $('#sign').onclick=async()=>{
     if(!all.some(r=>r.id===saved.id))all.push(saved);
     page=pages()-1;draw('next');fresh=null;
     strokes=[];redraw();$('#msg').value='';$('#cnt').textContent='0/140';
-    const b=el('b',null,saved.name);status('',[document.createTextNode('Meet '),b,document.createTextNode('! It’s pasted in the book.')]);
+    status('');
     if(innerWidth<=760)$('#right').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){status('Couldn’t paste it in just now. Try again.')}
   finally{busy=false;$('#sign').disabled=false;$('#sign').textContent='Sign & paste it in'}
