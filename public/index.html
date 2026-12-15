@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doodle guestbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Shantell+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--desk:#E7E8EA;--ink:#1b1c20;--mute:#575b66;--cloth:#2a3bc4;--paper:#fff;--pink:#ff5a4e}
 *{box-sizing:border-box;min-width:0}
@@ -147,9 +147,10 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .en{position:relative;background:#fff;border:1px solid #eceef1;padding:10px 10px 12px;box-shadow:0 8px 16px -12px rgba(0,0,0,.45)}
 .en::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;transform:translateX(-50%) rotate(var(--tr,2deg));background:var(--tape,rgba(255,225,77,.8))}
 .en img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fbfbfc}
-.en .nm{font-weight:700;font-size:16px;line-height:1.2;margin:8px 0 0;letter-spacing:-.01em}
+.en .nm{font-family:'Shantell Sans',Poppins,cursive;font-weight:700;font-size:19px;line-height:1.15;margin:8px 0 0;color:#2a3bc4}
 .en .m{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-.en .by{margin:6px 0 0;font-size:13px;color:#575b66}
+.en .by{margin:8px 0 0;font-size:13px;color:#575b66;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.en .when{white-space:nowrap;color:#8a8e98}
 .en.paste{animation:paste .7s cubic-bezier(.2,1.2,.4,1)}
 @keyframes paste{0%{opacity:0;transform:translate(-60px,-30px) scale(1.2) rotate(-10deg);box-shadow:0 30px 40px -10px rgba(0,0,0,.35)}}
 .blank{grid-column:1/-1;text-align:center;color:#8a8e98;padding:80px 10px}
@@ -271,7 +272,7 @@ function entry(r){
   if(typeof r.img==='string'&&r.img.startsWith('data:image/png;base64,')){const im=new Image();im.alt='Doodle of '+(r.name||'a creature');im.src=r.img;e.append(im)}
   e.append(el('h3','nm',r.name||'Mystery creature'));
   if(r.msg)e.append(el('p','m','“'+r.msg+'”'));
-  e.append(el('p','by','— '+(r.by||'A guest')+(r.t?' · '+fmt(r.t):'')));
+  const f=el('p','by');f.append(el('span',null,'— '+(r.by||'A guest')));if(r.t)f.append(el('span','when',fmt(r.t)));e.append(f);
   return e;
 }
 function draw(dir){
