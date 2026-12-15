@@ -35,7 +35,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:1240px;margin:0 auto;perspective:2600px;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
 .book:not(.open){transform:translateX(-25%)}
 .page{position:relative;background:var(--paper);color:#1b1c20;min-height:780px;padding:clamp(22px,3vw,40px)}
-.left{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef);box-shadow:0 30px 50px -26px rgba(0,0,0,.4);opacity:0;transition:opacity .35s}
+.left{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef);box-shadow:0 30px 50px -26px rgba(0,0,0,.4);opacity:0}
 .right{border-radius:0 10px 10px 0;background:linear-gradient(270deg,#fff 86%,#ececef);box-shadow:0 30px 50px -26px rgba(0,0,0,.4),3px 3px 0 -1px #fff,4px 4px 0 -1px #dcdee3,6px 6px 0 -1px #fff,7px 7px 0 -1px #dcdee3}
 .book.done .left{opacity:1}
 .book:not(.open) .left{visibility:hidden}
@@ -144,8 +144,8 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .rhead span{color:#575b66;font-size:14px}
 .entries{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;gap:26px 20px;margin-top:22px;align-content:start}
 .entries.next{animation:turnN .45s ease}.entries.prev{animation:turnP .45s ease}
-@keyframes turnN{from{opacity:0;transform:translateX(30px) rotateY(-12deg)}}
-@keyframes turnP{from{opacity:0;transform:translateX(-30px) rotateY(12deg)}}
+@keyframes turnN{from{opacity:0;transform:perspective(900px) translateX(24px) rotateY(-10deg)}}
+@keyframes turnP{from{opacity:0;transform:perspective(900px) translateX(-24px) rotateY(10deg)}}
 .en{position:relative;background:#fff;border:1px solid #eceef1;padding:10px 10px 12px;box-shadow:0 8px 16px -12px rgba(0,0,0,.45)}
 .en::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;transform:translateX(-50%) rotate(var(--tr,2deg));background:var(--tape,rgba(255,225,77,.8))}
 .en img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fbfbfc}
@@ -153,8 +153,8 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .en .m{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .en .by{margin:8px 0 0;font-size:13px;color:#575b66;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
 .en .when{white-space:nowrap;color:#8a8e98}
-.en.paste{animation:paste .7s cubic-bezier(.2,1.2,.4,1)}
-@keyframes paste{0%{opacity:0;transform:translate(-60px,-30px) scale(1.2) rotate(-10deg);box-shadow:0 30px 40px -10px rgba(0,0,0,.35)}}
+.en.paste{animation:paste .6s cubic-bezier(.25,1.15,.45,1) both}
+@keyframes paste{0%{opacity:0;transform:translate(-36px,-18px) scale(1.12) rotate(-6deg);box-shadow:0 26px 34px -12px rgba(0,0,0,.35)}60%{opacity:1}}
 .blank{grid-column:1/-1;text-align:center;color:#8a8e98;padding:80px 10px}
 .blank b{display:block;color:#1b1c20;font-size:20px;margin-bottom:4px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
@@ -231,7 +231,7 @@ button:not(:disabled):active{translate:0 1px;scale:.97}
 .book.open:not(.done) .back::after{animation:shadeb 1.05s ease forwards}
 @keyframes shade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
 @keyframes shadeb{0%,50%{opacity:1}100%{opacity:0}}
-.book.justopened .en{animation:drop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0)*90ms + 60ms)}
+.book.reveal .en{animation:drop .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i,0)*110ms + 250ms)}
 @keyframes drop{from{opacity:0;transform:translateY(-16px) scale(1.06)}}
 .book.justopened .left>*{animation:fadeup .45s ease both}
 .book.justopened .left>:nth-child(2){animation-delay:40ms}.book.justopened .left>:nth-child(3){animation-delay:80ms}.book.justopened .left>:nth-child(4){animation-delay:120ms}.book.justopened .left>:nth-child(5){animation-delay:160ms}.book.justopened .left>:nth-child(6){animation-delay:200ms}.book.justopened .left>:nth-child(n+7){animation-delay:240ms}
@@ -293,11 +293,11 @@ function openBook(){
   const fin=()=>{opening=false;book.classList.remove('opening');book.classList.add('open','done');$('#close').hidden=false;$('#tabs').hidden=false;fit();
     if(!reduce){book.classList.add('justopened');setTimeout(()=>book.classList.remove('justopened'),1400)}};
   if(reduce)return fin();
-  opening=true;
+  opening=true;book.classList.add('reveal');setTimeout(()=>book.classList.remove('reveal'),2000);
   if(mobile){book.classList.add('opening');openTimer=setTimeout(fin,650)}
   else{book.classList.add('open');openTimer=setTimeout(fin,1050)}
 }
-function closeBook(){clearTimeout(openTimer);opening=false;book.classList.remove('done','open','opening','justopened');book.classList.add('closing');setTimeout(()=>book.classList.remove('closing'),1100);$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
+function closeBook(){clearTimeout(openTimer);opening=false;book.classList.remove('done','open','opening','justopened','reveal');book.classList.add('closing');setTimeout(()=>book.classList.remove('closing'),1100);$('#close').hidden=true;$('#tabs').hidden=true;cover.focus()}
 cover.addEventListener('click',openBook);
 cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook()}});
 $('#close').onclick=closeBook;
@@ -411,7 +411,7 @@ $('#sign').onclick=async()=>{
     const saved=await backend.add(rec);
     fresh=saved.id;
     if(!all.some(r=>r.id===saved.id))all.push(saved);
-    page=pages()-1;draw('next');fresh=null;
+    const was=page;page=pages()-1;draw(page!==was?'next':null);fresh=null;
     strokes=[];redraw();$('#msg').value='';$('#cnt').textContent='0/140';
     status('');
     if(innerWidth<=760)view('read');
