@@ -12,7 +12,7 @@ A guestbook that looks like a wedding guestbook (방명록). Visitors open the b
 ### 1. Supabase
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor**, paste `supabase/schema.sql`, and run it.
-3. In **Project Settings → API**, copy the **Project URL** and the **service_role** key.
+3. In **Project Settings → API Keys**, copy the **Project URL** and a **secret key** (`sb_secret_…`). Older projects can use the legacy **service_role** key instead.
 
 ### 2. Anthropic
 Create an API key at [console.anthropic.com](https://console.anthropic.com).
@@ -22,7 +22,7 @@ Create an API key at [console.anthropic.com](https://console.anthropic.com).
 2. Add these environment variables (see `.env.example`):
    - `ANTHROPIC_API_KEY`
    - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SUPABASE_SECRET_KEY`
    - `ANTHROPIC_MODEL` (optional, defaults to `claude-haiku-5-5`)
 3. Deploy.
 

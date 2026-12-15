@@ -5,11 +5,14 @@
 const PREFIX = 'data:image/png;base64,';
 
 const table = () => `${process.env.SUPABASE_URL}/rest/v1/creatures`;
-const headers = () => ({
-  apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-  authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-  'content-type': 'application/json',
-});
+// Works with new secret keys (sb_secret_..., apikey header only) and legacy service_role JWTs.
+const key = () => process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const headers = () => {
+  const k = key();
+  const h = { apikey: k, 'content-type': 'application/json' };
+  if (k && k.startsWith('eyJ')) h.authorization = `Bearer ${k}`;
+  return h;
+};
 
 const toClient = row => ({
   id: row.id,

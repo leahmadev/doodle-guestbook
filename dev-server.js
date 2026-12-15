@@ -21,7 +21,7 @@ if (fs.existsSync(envFile)) {
     if (m && m[2] && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-const useSupabase = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY;
+const useSupabase = process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
 const useAI = !!process.env.ANTHROPIC_API_KEY;
 
 const nameHandler = (await import('./api/name-creature.js')).default;
