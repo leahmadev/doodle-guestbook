@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--desk:#1c1b1e;--ink:#eceef2;--mute:#a6abb6;--cloth:#4a2c18;--paper:#fff;--pink:#ff5a4e}
+:root{color-scheme:dark;--desk:#1c1b1e;--ink:#eceef2;--mute:#a6abb6;--cloth:#2a3bc4;--paper:#fff;--pink:#ff5a4e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--desk);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
@@ -40,10 +40,17 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .book.open .cover{transform:rotateY(-180deg);cursor:default}
 .book.done .cover{visibility:hidden}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.front{border-radius:4px 12px 12px 4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,#2c190c 0 22px,#5e3a21 22px 26px,var(--cloth) 26px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 40px;box-shadow:4px 4px 0 -1px #fff,5px 5px 0 -1px #dcdee3,7px 7px 0 -1px #fff,8px 8px 0 -1px #dcdee3,0 34px 50px -26px rgba(0,0,0,.55)}
-.front::before{content:"";position:absolute;inset:26px 26px 26px 48px;border:1.5px solid rgba(255,230,200,.5);border-radius:6px}
-.front svg{width:120px;height:120px;margin-bottom:18px}
-.front h1{font-size:clamp(26px,3.2vw,40px);white-space:nowrap;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:700}
+.front{border-radius:4px 12px 12px 4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,#1c2a96 0 22px,#3346d6 22px 26px,var(--cloth) 26px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 40px;box-shadow:4px 4px 0 -1px #fff,5px 5px 0 -1px #dcdee3,7px 7px 0 -1px #fff,8px 8px 0 -1px #dcdee3,0 34px 50px -26px rgba(0,0,0,.55)}
+.front::before{content:"";position:absolute;inset:26px 26px 26px 48px;border:1.5px solid rgba(255,255,255,.45);border-radius:6px}
+.front svg{overflow:visible}
+.front .hero{width:110px;height:110px;margin-bottom:14px}
+.front .by{margin:0 0 6px;font-size:16px;opacity:.85;font-weight:500}
+.front h1 em{font-style:normal;color:#ffd84d}
+.front .peek{position:absolute;top:6px;right:52px;width:70px;height:46px}
+.front .crawl{position:absolute;bottom:70px;left:62px;width:84px;height:40px;transform:rotate(-6deg)}
+.front .ghost{position:absolute;top:34%;right:40px;width:44px;height:54px;transform:rotate(10deg)}
+.front .peek,.front .crawl,.front .ghost{opacity:.9}
+.front h1{font-size:clamp(32px,4vw,50px);white-space:nowrap;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:700}
 .front .sub{margin:12px 0 0;opacity:.85;max-width:22ch}
 .front .tap{position:absolute;bottom:46px;left:48px;right:26px;font-size:14px;opacity:.75}
 .back{transform:rotateY(180deg);border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fff 86%,#ececef)}
@@ -61,9 +68,13 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 <div class="book open done" id="book">
   <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the guestbook">
     <div class="face front">
-      <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/></svg>
-      <h1>Leah’s portfolio<br>Guest Book</h1>
-      <p class="sub">Draw a creature, leave a note</p>
+      <svg class="peek" viewBox="0 0 70 46" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 46c0-22 12-38 29-38s29 16 29 38"/><circle cx="26" cy="26" r="3" fill="#fff"/><circle cx="44" cy="26" r="3" fill="#fff"/><path d="M14 46h-4M60 46h4" stroke-width="4"/></svg>
+      <svg class="ghost" viewBox="0 0 44 54" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 50V22a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5z"/><circle cx="16" cy="22" r="2.5" fill="#fff"/><circle cx="28" cy="22" r="2.5" fill="#fff"/></svg>
+      <svg class="hero" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M24 78c-4-26 12-48 36-48s42 20 37 46c-3 16-22 22-37 22S28 94 24 78z"/><circle cx="48" cy="62" r="3.5" fill="#fff"/><circle cx="72" cy="60" r="3.5" fill="#fff"/><path d="M52 76q8 6 16 0M38 32l-6-12M82 32l6-12"/><circle cx="31" cy="19" r="3" fill="#ffd84d" stroke="none"/><circle cx="89" cy="19" r="3" fill="#ffd84d" stroke="none"/></svg>
+      <p class="by">Leah’s portfolio</p>
+      <h1>The <em>Creature</em><br>Guest Book</h1>
+      <p class="sub">Draw a creature. It moves in.</p>
+      <svg class="crawl" viewBox="0 0 84 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30c4-14 14-14 16 0 2-14 12-14 14 0 2-14 12-14 14 0 2-12 10-16 18-12"/><circle cx="74" cy="18" r="2.5" fill="#fff"/><path d="M76 10l3-7M70 11l-1-7"/></svg>
       <div class="tap">Tap to open</div>
     </div>
     <div class="face back"></div>
