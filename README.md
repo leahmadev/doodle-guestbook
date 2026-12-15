@@ -1,0 +1,41 @@
+# Doodle guestbook
+
+A guestbook where visitors draw a doodle in a sketchbook, leave their name and a short message, and AI turns the drawing into a named creature. Pinned creatures go up on a shared felt board, 12 per page.
+
+- `public/index.html` is the whole front end (no build step).
+- `api/name-creature.js` sends the doodle to Claude and returns a creature name.
+- `api/creatures.js` lists and saves pinned creatures in Supabase.
+- `supabase/schema.sql` creates the table.
+
+## Setup
+
+### 1. Supabase
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste `supabase/schema.sql`, and run it.
+3. In **Project Settings → API**, copy the **Project URL** and the **service_role** key.
+
+### 2. Anthropic
+Create an API key at [console.anthropic.com](https://console.anthropic.com).
+
+### 3. Vercel
+1. Import this repo at [vercel.com/new](https://vercel.com/new). No framework or build command is needed.
+2. Add these environment variables (see `.env.example`):
+   - `ANTHROPIC_API_KEY`
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `ANTHROPIC_MODEL` (optional, defaults to `claude-haiku-5-5`)
+3. Deploy.
+
+### Run locally
+```bash
+npm i -g vercel
+cp .env.example .env.local   # fill in the values
+vercel dev
+```
+
+## Moderation
+To take a creature off the board, open the `creatures` table in Supabase and set `hidden` to `true`.
+
+## Before going public
+- **Rate limiting:** the API endpoints are open. Add a limit (for example Vercel's firewall rate-limit rules, or Upstash Ratelimit) so nobody can run up your Anthropic bill or flood the board.
+- **Spending cap:** set a monthly limit in the Anthropic console.

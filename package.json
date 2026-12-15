@@ -1,0 +1,6 @@
+{
+  "name": "doodle-guestbook",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
