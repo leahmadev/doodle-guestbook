@@ -105,7 +105,9 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .field{display:grid;gap:6px;margin-top:14px}
 .field label{font-weight:600;font-size:15px;display:flex;justify-content:space-between}
 .field label span{font-weight:400;color:#575b66;font-size:13px}
-.field input,.field textarea{min-height:44px;border:0;border-bottom:1.5px solid #c9ccd4;border-radius:0;padding:8px 2px;font-size:16px;background:transparent;color:#1b1c20;resize:none}
+.field input,.field textarea{min-height:44px;border:0;border-radius:10px;padding:8px 8px;font-size:16px;background:linear-gradient(#c9ccd4,#c9ccd4) left bottom/100% 1.5px no-repeat;color:#1b1c20;resize:none;transition:background-color .15s}
+.field input:focus-visible,.field textarea:focus-visible{outline:1.5px solid #5d7bff;outline-offset:1px;background-color:#f6f7ff;background-size:100% 0}
+#size:focus-visible{outline:1.5px solid #5d7bff;outline-offset:4px;border-radius:999px}
 .field textarea{min-height:64px;line-height:1.45;background:repeating-linear-gradient(transparent 0 30.5px,#e3e5ea 30.5px 32px);padding-top:4px}
 #sign{margin-top:18px;width:100%;min-height:54px;background:#1b1c20;color:#fff;font-size:17px}
 .status{min-height:24px;margin-top:10px;text-align:center;color:#575b66;font-size:15px}
