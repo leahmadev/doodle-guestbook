@@ -1,6 +1,6 @@
 # Doodle guestbook
 
-A guestbook where visitors draw a doodle in a sketchbook, leave their name and a short message, and AI turns the drawing into a named creature. Pinned creatures go up on a shared felt board, 12 per page.
+A guestbook that looks like a wedding guestbook (방명록). Visitors open the book, draw a doodle on the signing page, write their name and a short message, and AI names the doodle as a creature. The entry is pasted onto the facing page, four to a page, and visitors can flip back through earlier pages.
 
 - `public/index.html` is the whole front end (no build step).
 - `api/name-creature.js` sends the doodle to Claude and returns a creature name.

@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const b = req.body || {};
     const name = text(b.name, 40);
     const img = typeof b.img === 'string' ? b.img : '';
-    if (!name || !img.startsWith(PREFIX) || img.length > 120_000) {
+    if (!name || !img.startsWith(PREFIX) || img.length > 200_000) {
       return res.status(400).json({ error: 'bad_input' });
     }
 

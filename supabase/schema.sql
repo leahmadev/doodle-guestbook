@@ -5,7 +5,7 @@ create table if not exists public.creatures (
   name        text not null check (char_length(name) between 1 and 40),
   msg         text not null default '' check (char_length(msg) <= 140),
   author      text not null default '' check (char_length(author) <= 40),
-  img         text not null check (char_length(img) <= 120000),
+  img         text not null check (char_length(img) <= 200000),
   hidden      boolean not null default false,  -- set true to remove a creature from the board
   created_at  timestamptz not null default now()
 );
