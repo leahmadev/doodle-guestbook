@@ -335,7 +335,7 @@ function redraw(){
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw();showDot()}
 const padRO=new ResizeObserver(fit);padRO.observe(cv);
 function pt(e){const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
-cv.addEventListener('pointerdown',e=>{if(busy)return;if(!strokes.length)status('');cv.setPointerCapture(e.pointerId);cv.parentNode.classList.add('drawing');cur={c:color,s:size,p:[pt(e)]};strokes.push(cur);redraw()});
+cv.addEventListener('pointerdown',e=>{if(busy)return;if(!strokes.length)status('');try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.parentNode.classList.add('drawing');cur={c:color,s:size,p:[pt(e)]};strokes.push(cur);redraw()});
 cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));redraw()});
 const end=()=>{cur=null;cv.parentNode.classList.remove('drawing')};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
