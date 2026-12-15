@@ -149,9 +149,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 .en img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fbfbfc}
 .en .nm{font-weight:700;font-size:16px;line-height:1.2;margin:8px 0 0;letter-spacing:-.01em}
 .en .m{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-.en .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-top:8px;padding-top:6px;border-top:1px dashed #e3e5ea}
-.en .who{font-weight:700;font-size:15px;color:#1b1c20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.en .when{font-size:13px;color:#8a8e98;white-space:nowrap}
+.en .by{margin:6px 0 0;font-size:13px;color:#575b66}
 .en.paste{animation:paste .7s cubic-bezier(.2,1.2,.4,1)}
 @keyframes paste{0%{opacity:0;transform:translate(-60px,-30px) scale(1.2) rotate(-10deg);box-shadow:0 30px 40px -10px rgba(0,0,0,.35)}}
 .blank{grid-column:1/-1;text-align:center;color:#8a8e98;padding:80px 10px}
@@ -273,7 +271,7 @@ function entry(r){
   if(typeof r.img==='string'&&r.img.startsWith('data:image/png;base64,')){const im=new Image();im.alt='Doodle of '+(r.name||'a creature');im.src=r.img;e.append(im)}
   e.append(el('h3','nm',r.name||'Mystery creature'));
   if(r.msg)e.append(el('p','m','“'+r.msg+'”'));
-  const f=el('div','foot');f.append(el('span','who','— '+(r.by||'A guest')));if(r.t)f.append(el('span','when',fmt(r.t)));e.append(f);
+  e.append(el('p','by','— '+(r.by||'A guest')+(r.t?' · '+fmt(r.t):'')));
   return e;
 }
 function draw(dir){
