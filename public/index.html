@@ -350,7 +350,7 @@ async function api(path,body){
   return r.json();
 }
 const backend={
-  async name(big){const v=await api('/api/name-creature',{image:big.toDataURL('image/png')});return String(v&&v.name||'').trim().slice(0,40)},
+  async name(big){const v=await api('/api/name-creature',{image:big.toDataURL('image/png'),taken:all.map(r=>r.name).filter(Boolean)});return String(v&&v.name||'').trim().slice(0,40)},
   async add(rec){return api('/api/creatures',{name:rec.name,img:rec.img,by:rec.by,msg:rec.msg})},
   watch(cb,fail){api('/api/creatures').then(l=>cb(Array.isArray(l)?l:[])).catch(fail)}
 };
