@@ -39,8 +39,9 @@ export default async function handler(req, res) {
     },
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
-      max_tokens: 300,
-      temperature: 1,
+      max_tokens: 1024,
+      // A naming task doesn't need reasoning; with thinking on, it can use up max_tokens and leave no text.
+      thinking: { type: 'disabled' },
       messages: [{
         role: 'user',
         content: [
@@ -65,7 +66,10 @@ export default async function handler(req, res) {
     names = Array.isArray(j.names) ? j.names : [j.name];
   } catch {}
   names = names.map(n => String(n || '').trim().slice(0, 40)).filter(Boolean);
-  if (!names.length) return res.status(502).json({ error: 'empty' });
+  if (!names.length) {
+    console.error('No name in reply', data.stop_reason, text.slice(0, 300));
+    return res.status(502).json({ error: 'empty' });
+  }
 
   let name = names.find(n => !taken.has(norm(n)));
   if (!name) {
