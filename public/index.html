@@ -118,7 +118,7 @@ main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
 </style>
   <section class="page left" id="left" aria-label="Signing page">
     <h2>Sign the guestbook</h2>
-    <p class="lede">Draw anything. AI will turn it into a creature.</p>
+    <p class="lede">Draw anything. It will become a creature.</p>
     <div class="padbox">
       <canvas id="pad" aria-label="Drawing pad"></canvas>
       <div class="hint" id="hint">Draw here — a blob with eyes is plenty</div>
@@ -349,8 +349,10 @@ async function api(path,body){
   if(!r.ok)throw{status:r.status};
   return r.json();
 }
+const NAMES=["Sir Wobblebean", "Captain Snootkins", "Professor Puddlewump", "Lady Fizzlet", "Baby Bumbleton", "Old Crumbpaws", "Tiny Picklebeak", "Grand Mochisnout", "Doctor Fluffington", "Auntie Sproutail", "Lord Gloopbop", "Pebblemuffin", "Toffeepuff", "Mumblezilla", "Sockoodle", "Dumplingwhisker", "Squishflop", "Jellybean Jr.", "Biscuit Bandit", "Wigglesnort", "Snorkelpaws", "Tumbleweed Tim", "Gizmo the Great", "Marshmallow Moth", "Noodle Knight", "Bubblegum Beast", "Sleepy Sprocket", "Pudding Puff", "Waffle Wisp", "Cactus Cuddler", "Moonbeam Muncher", "Pickle Prince", "Fuzzy Fernando", "Grumbleberry", "Sprinkle Slug", "Teacup Troll", "Dizzy Dodo", "Button Gremlin", "Pancake Yeti", "Crumpet Kraken", "Velvet Goblin", "Scribble Sprite", "Doodlebug Dot", "Bonbon Basilisk", "Mossy Muffin", "Lollipop Lizard", "Kazoo Critter", "Twinkle Toad", "Cloudy Capybara", "Wobbly Wombat"];
+// Random name from the list, preferring ones not on the board yet; once all are used, any can repeat.
+function pickName(){const used=new Set(all.map(r=>r.name)),free=NAMES.filter(n=>!used.has(n)),pool=free.length?free:NAMES;return pool[Math.floor(Math.random()*pool.length)]}
 const backend={
-  async name(big){const v=await api('/api/name-creature',{image:big.toDataURL('image/png'),taken:all.map(r=>r.name).filter(Boolean)});return String(v&&v.name||'').trim().slice(0,40)},
   async add(rec){return api('/api/creatures',{name:rec.name,img:rec.img,by:rec.by,msg:rec.msg})},
   watch(cb,fail){api('/api/creatures').then(l=>cb(Array.isArray(l)?l:[])).catch(fail)}
 };
@@ -403,9 +405,7 @@ $('#sign').onclick=async()=>{
   busy=true;$('#sign').disabled=true;$('#sign').classList.add('busy');$('#sign').textContent='Naming your creature…';status('');
   let small=exportImg(320).toDataURL('image/png');
   for(const w of [260,200,160])if(small.length>190000)small=exportImg(w).toDataURL('image/png');
-  let name='';
-  try{let big=exportImg(640);if(big.toDataURL('image/png').length>1800000)big=exportImg(360);name=await backend.name(big)}catch(e){}
-  if(!name)name='Mystery creature';
+  const name=pickName();
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,img:small,by:$('#by').value.trim().slice(0,40),msg:$('#msg').value.trim().slice(0,140),t:Date.now()};
   try{
     const saved=await backend.add(rec);

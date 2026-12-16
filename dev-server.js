@@ -1,7 +1,5 @@
 // Local dev server: `npm run dev`, then open http://localhost:3000
 // No accounts needed. Signatures are saved to local-data.json.
-// If ANTHROPIC_API_KEY is set (in .env.local or your shell), real AI names are used;
-// otherwise a random placeholder name is picked so you can try the flow offline.
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -22,17 +20,8 @@ if (fs.existsSync(envFile)) {
   }
 }
 const useSupabase = process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
-const useAI = !!process.env.ANTHROPIC_API_KEY;
 
-const nameHandler = (await import('./api/name-creature.js')).default;
 const creaturesHandler = (await import('./api/creatures.js')).default;
-
-// Placeholder names: a random title + a random made-up creature word, e.g. "Professor Puddlebean"
-const TITLES = ['Sir', 'Captain', 'Little', 'Professor', 'Lady', 'Baby', 'Old', 'Tiny', 'Grand', 'Doctor', 'Auntie', 'Lord', '', '', ''];
-const STARTS = ['Wobble', 'Snoot', 'Puddle', 'Fizz', 'Bumble', 'Crumb', 'Pickle', 'Mochi', 'Fluff', 'Sprout', 'Gloop', 'Pebble', 'Toffee', 'Mumble', 'Sock', 'Dumpling', 'Squish', 'Jelly', 'Biscuit', 'Wiggle', 'Snorkel', 'Tumble', 'Gizmo', 'Marsh'];
-const ENDS = ['bean', 'kins', 'wump', 'let', 'ington', 'paws', 'beak', 'snout', 'tail', 'bop', 'muffin', 'puff', 'zilla', 'oodle', 'whisker', 'flop'];
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const placeholderName = () => [pick(TITLES), pick(STARTS) + pick(ENDS)].filter(Boolean).join(' ');
 
 const readLocal = () => { try { return JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch { return []; } };
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -42,13 +31,6 @@ function wrap(res) {
   res.status = c => { res.statusCode = c; return res; };
   res.json = b => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(b)); return res; };
   return res;
-}
-
-async function localName(req, res) {
-  if (useAI) return nameHandler(req, res);
-  if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-  await new Promise(r => setTimeout(r, 600));
-  res.json({ name: placeholderName() });
 }
 
 async function localCreatures(req, res) {
@@ -77,7 +59,6 @@ http.createServer(async (req, res) => {
       let body = '';
       for await (const chunk of req) { body += chunk; if (body.length > 2_000_000) return res.status(413).json({ error: 'too_large' }); }
       try { req.body = body ? JSON.parse(body) : {}; } catch { req.body = {}; }
-      if (url.pathname === '/api/name-creature') return await localName(req, res);
       if (url.pathname === '/api/creatures') return await localCreatures(req, res);
       return res.status(404).json({ error: 'not_found' });
     }
@@ -91,6 +72,5 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`\n  Doodle guestbook running at http://localhost:${PORT}\n`);
-  console.log(`  AI names:   ${useAI ? 'Claude (ANTHROPIC_API_KEY found)' : 'placeholder names (add ANTHROPIC_API_KEY to .env.local for real ones)'}`);
   console.log(`  Storage:    ${useSupabase ? 'Supabase' : 'local-data.json'}\n`);
 });
