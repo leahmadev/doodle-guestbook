@@ -54,8 +54,12 @@ export default async function handler(req, res) {
 
   if (r.status === 429) return res.status(429).json({ error: 'rate_limited' });
   if (!r.ok) {
-    console.error('Anthropic error', r.status, await r.text());
-    return res.status(502).json({ error: 'ai_failed' });
+    const body = await r.text();
+    console.error('Anthropic error', r.status, body);
+    // Pass back Anthropic's error type and message (never contains the key) so failures are diagnosable.
+    let detail;
+    try { const e = JSON.parse(body).error; detail = { status: r.status, type: e?.type, message: String(e?.message || '').slice(0, 300) }; } catch { detail = { status: r.status }; }
+    return res.status(502).json({ error: 'ai_failed', detail });
   }
 
   const data = await r.json();
